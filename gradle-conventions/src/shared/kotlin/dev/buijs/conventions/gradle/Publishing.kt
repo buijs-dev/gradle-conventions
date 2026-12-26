@@ -57,8 +57,13 @@ fun Project.configurePublishing() {
             providers.gradleProperty("signing.keyId").isPresent
 
     extensions.configure(MavenPublishBaseExtension::class.java) {
-        if (mavenCentral) publishToMavenCentral(automaticRelease = true)
-        if (signed) signAllPublications()
+        if (mavenCentral) {
+            publishToMavenCentral(automaticRelease = true)
+        }
+
+        if (signed) {
+            signAllPublications()
+        }
 
         pom {
             name.convention(pomName)

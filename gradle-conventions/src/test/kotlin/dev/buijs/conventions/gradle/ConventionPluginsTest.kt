@@ -219,8 +219,7 @@ class ConventionPluginsTest {
         assertThat(link.localDirectory.get().asFile).isEqualTo(project.rootDir)
     }
 
-    private fun project(vararg plugins: String): Project =
-        conventionsProject(dir, plugins = plugins)
+    private fun project(vararg plugins: String): Project = conventionsProject(dir, plugins = plugins)
 
     private fun Project.dependencyNames(task: String) =
         tasks.getByName(task).let { t -> t.taskDependencies.getDependencies(t).map { it.name } }
