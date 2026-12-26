@@ -6,8 +6,10 @@
 - `dev.buijs.conventions.quarkus-app`: the conventions of a Quarkus service.
 - Catalog: `quarkus-opentelemetry`, `quarkus-vertx-http` and `opentelemetry-sdk-testing`.
 - Catalog: plugin alias `kotlin-jvm`, for builds outside the conventions.
-- Catalog: Jackson 3 (`tools.jackson`, 3.3.0) is the only Jackson; `json-schema-validator` 3.0.9 (Jackson 3), pinned
-  strictly; Quarkus 3.40.1.2.
+- Catalog: Jackson 3 (`tools.jackson`, 3.3.1) is the only Jackson; `json-schema-validator` 3.0.9 (Jackson 3), pinned
+  strictly; Quarkus 3.40.2.1.
+- Catalog: Testcontainers 2 (2.0.5), kotlin-logging 8 (8.0.7) and Node.js 26 LTS (26.15.1). The aliases stay the same;
+  `testcontainers-*` and `quarkus-junit*` point to the renamed artifacts.
 - `dev.buijs.conventions.publishing`: the vanniktech maven-publish plugin (catalog `maven-publish`, 0.37.0). Every project
   publishes to Repsy (`publishAllPublicationsToRepsyRepository`, `https://repo.repsy.io/mvn/buijs-dev/maven`): all snapshots
   and the releases of build tooling. `conventions.mavenCentral=true` adds Maven Central (`publishToMavenCentral`,
