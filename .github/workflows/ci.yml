@@ -1,0 +1,43 @@
+name: CI
+
+# Builds, tests and checks the style, and on develop then publishes the -SNAPSHOT version of every module to Repsy, only
+# when all of that passed.
+#
+# A new push to a pull request cancels its running CI. On develop runs wait for each other instead, so an older snapshot
+# never replaces a newer one.
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Java & Gradle
+        uses: buijs-dev/ci-templates/.github/actions/setup-java@main
+
+      - name: Build and check style
+        run: ./gradlew build kotlinStyleCheck --stacktrace
+
+  snapshot:
+    needs: [ build ]
+    if: github.ref == 'refs/heads/develop'
+    uses: buijs-dev/ci-templates/.github/workflows/publish-snapshot.yml@main
+    with:
+      root-dir: ${{ vars.ROOT_DIR || '.' }}
+    secrets: inherit
