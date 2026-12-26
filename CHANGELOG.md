@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 - unreleased
+## [Unreleased]
 
 - Generic conventions: plugin ids `dev.buijs.conventions.*`, among them the settings plugin `dev.buijs.conventions.settings`; group, repository, display name and license header configurable through `conventions.*` properties; the project's own catalog is `local.versions.toml` (catalog `local`, renamed with `conventions.catalog`).
 - `dev.buijs.conventions.quarkus-app`: the conventions of a Quarkus service.
