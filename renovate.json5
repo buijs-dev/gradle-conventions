@@ -1,0 +1,70 @@
+// The rules of the daily update of the dependencies (.github/workflows/dependency-updates.yml).
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  // Not mise: Java stays at 25.
+  enabledManagers: ['gradle', 'gradle-wrapper', 'github-actions', 'custom.regex'],
+
+  // Every update, major ones too and also a single one, in the same pull request.
+  separateMajorMinor: false,
+  groupSingleUpdates: true,
+  prHourlyLimit: 0,
+  rebaseWhen: 'behind-base-branch',
+  semanticCommits: 'enabled',
+  semanticCommitType: 'build',
+  semanticCommitScope: 'catalog',
+
+  // Versions in the catalog that no library refers to.
+  customManagers: [
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^libs\\.versions\\.toml$/'],
+      matchStrings: ['\\njacoco = "(?<currentValue>[^"]+)"'],
+      depNameTemplate: 'org.jacoco:org.jacoco.core',
+      datasourceTemplate: 'maven',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^libs\\.versions\\.toml$/'],
+      matchStrings: ['\\nnode = "(?<currentValue>[^"]+)"'],
+      depNameTemplate: 'node',
+      datasourceTemplate: 'node-version',
+      // Only LTS releases.
+      versioningTemplate: 'node',
+    },
+  ],
+
+  packageRules: [
+    {
+      matchPackageNames: ['*'],
+      groupName: 'dependencies',
+    },
+    {
+      matchDatasources: ['maven'],
+      registryUrls: [
+        'https://repo.maven.apache.org/maven2',
+        'https://plugins.gradle.org/m2',
+        'https://repo.repsy.io/mvn/buijs-dev/maven',
+      ],
+    },
+
+    // Versions to skip, each with the reason. Closing the pull request skips nothing: it is opened again.
+    //   one version:            allowedVersions: '!/^3\\.3\\.2$/'
+    //   a major and all after:  allowedVersions: '<4'
+    //   never update:           enabled: false
+    {
+      description: 'Quarkus 4 is a pull request of its own, together with the repositories that use Quarkus.',
+      matchPackageNames: ['io.quarkus:**', 'io.quarkus.platform:**', 'io.quarkus.extension:**'],
+      allowedVersions: '<4',
+    },
+    {
+      description: 'Equal to the version in the Quarkus BOM: update them by hand together with Quarkus.',
+      matchPackageNames: ['io.smallrye.config:**', 'io.smallrye.reactive:**'],
+      enabled: false,
+    },
+    {
+      description: 'With Kotlin 2.5.0 the 100% branch coverage rule of rialto-jvm fails.',
+      matchPackageNames: ['org.jetbrains.kotlin:**', 'org.jetbrains.kotlin.jvm:**', 'org.jetbrains.kotlin.plugin.allopen:**'],
+      allowedVersions: '<2.5',
+    },
+  ],
+}

@@ -1,0 +1,43 @@
+name: Dependency Updates
+
+# Looks every day for new versions of the catalog, the Gradle wrapper and the GitHub Actions, and keeps them in one pull
+# request to develop (branch renovate/dependencies) that is updated when more versions come out. renovate.json5 holds
+# the rules, among them the versions to skip.
+#
+# The GitHub App opens the pull request: with GITHUB_TOKEN its checks would not start, and workflow files could not be
+# updated. The App needs read and write on contents, pull requests, workflows, issues and commit statuses.
+on:
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-updates
+  cancel-in-progress: false
+
+jobs:
+  renovate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Create GitHub App token
+        id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - name: Update the pull request
+        uses: renovatebot/github-action@v48.0.4
+        with:
+          token: ${{ steps.app.outputs.token }}
+        env:
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          RENOVATE_ONBOARDING: 'false'
+          # Updates the wrapper with ./gradlew wrapper.
+          RENOVATE_ALLOWED_UNSAFE_EXECUTIONS: gradleWrapper
