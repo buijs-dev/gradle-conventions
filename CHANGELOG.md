@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-27
+
 - `dev.buijs.conventions.kotlin`: a test that JUnit cannot run, such as one that returns a value, fails the build; it was
   skipped.
 - `dev.buijs.conventions.coverage`: no Kover agent on the task `test` in a build that IntelliJ starts, as "Run with
