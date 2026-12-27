@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- `dev.buijs.conventions.kotlin`: a test that JUnit cannot run, such as one that returns a value, fails the build; it was
+  skipped.
+- `dev.buijs.conventions.coverage`: no Kover agent on the task `test` in a build that IntelliJ starts, as "Run with
+  Coverage" adds its own and two agents crash the JVM. `koverVerify` has no measurements there; run `check` in a terminal.
+
 ## [1.0.0] - 2026-12-26
 
 - Generic conventions: plugin ids `dev.buijs.conventions.*`, among them the settings plugin `dev.buijs.conventions.settings`; group, repository, display name and license header configurable through `conventions.*` properties; the project's own catalog is `local.versions.toml` (catalog `local`, renamed with `conventions.catalog`).

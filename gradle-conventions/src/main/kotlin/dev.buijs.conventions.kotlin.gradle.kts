@@ -23,6 +23,9 @@ kotlin {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    // A test JUnit cannot run, such as an expression-bodied `fun x() = runBlocking { … }` whose
+    // last expression is not Unit, is a discovery issue: fail on it instead of skipping the test.
+    systemProperty("junit.platform.discovery.issue.severity.critical", "WARNING")
     jvmArgs(
         "-XX:+EnableDynamicAgentLoading",
         "-Xshare:off",
