@@ -44,11 +44,11 @@ Reading Repsy needs no credentials.
 |---|---|
 | `dev.buijs.conventions.library` | a published Kotlin library: all of the below plus `java-library`; the javadoc jar holds the module's Dokka HTML |
 | `dev.buijs.conventions.gradle-plugin` | a published Gradle plugin: all of the below plus `java-gradle-plugin`; the javadoc jar holds the module's Dokka HTML |
-| `dev.buijs.conventions.kotlin` | Kotlin JVM on Java 25, a sources jar, JUnit Platform |
+| `dev.buijs.conventions.kotlin` | Kotlin JVM on Java 25, a sources jar, JUnit Platform; a test that JUnit cannot run fails the build |
 | `dev.buijs.conventions.repositories` | Gradle Plugin Portal, Maven Central (library releases), Maven Local and Repsy (`dev.buijs` snapshots and build tooling, read without credentials) |
 | `dev.buijs.conventions.publishing` | the vanniktech maven-publish plugin: POM defaults and the javadoc and sources jars; the `Repsy` repository (`publishAllPublicationsToRepsyRepository`, with `REPSY_USERNAME` and `REPSY_PASSWORD`) for all snapshots and for build tooling releases; with `conventions.mavenCentral=true` also Maven Central (`publishToMavenCentral`). Signed when a signing key is present. These are the targets of the ci-templates publish workflows |
 | `dev.buijs.conventions.formatting` | the style plugin with the license header (default MIT, Buijs Software) |
-| `dev.buijs.conventions.coverage` | Kover on JaCoCo, XML and HTML reports on `check` |
+| `dev.buijs.conventions.coverage` | Kover on JaCoCo, XML and HTML reports on `check`; off for the task `test` in a build that IntelliJ starts, so that its "Run with Coverage" works |
 | `dev.buijs.conventions.dokka` | Dokka HTML per module, with source links to GitHub |
 | `dev.buijs.conventions.node` | Node.js (downloaded) for modules that run npm/npx tools |
 | `dev.buijs.conventions.quarkus`, `dev.buijs.conventions.quarkus-extension` | Quarkus (`settings.quarkus` only) |

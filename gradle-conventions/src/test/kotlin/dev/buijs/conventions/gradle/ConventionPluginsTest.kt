@@ -18,6 +18,7 @@
 package dev.buijs.conventions.gradle
 
 import dev.buijs.kotlinstyle.gradle.KotlinStyleExtension
+import kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension
 import org.assertj.core.api.Assertions.assertThat
 import org.gradle.api.Project
 import org.gradle.api.artifacts.repositories.MavenArtifactRepository
@@ -30,6 +31,8 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import java.io.File
 import org.gradle.api.tasks.testing.Test as TestTask
 
@@ -99,6 +102,16 @@ class ConventionPluginsTest {
             "-Xshare:off",
             "--add-opens=java.base/java.lang.invoke=ALL-UNNAMED",
         )
+    }
+
+    @Test
+    fun `kotlin tests fail on a test that JUnit cannot run`() {
+        // given
+        val test = project("dev.buijs.conventions.kotlin").tasks.getByName("test") as TestTask
+
+        // expect
+        assertThat(test.systemProperties)
+            .containsEntry("junit.platform.discovery.issue.severity.critical", "WARNING")
     }
 
     @Test
@@ -172,6 +185,32 @@ class ConventionPluginsTest {
         assertThat(project.dependencyNames("check")).contains("koverXmlReport", "koverHtmlReport")
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        value = [
+            "true, test",
+            "false, ''",
+            "absent, ''",
+        ],
+        nullValues = ["absent"],
+    )
+    fun `coverage leaves the test task alone only in a build that IntelliJ starts`(
+        ideaActive: String?,
+        disabled: String,
+    ) {
+        // given
+        val project = withSystemProperty("idea.active", ideaActive) { project("dev.buijs.conventions.coverage") }
+        var disabledTasks = emptySet<String>()
+
+        // when
+        project.extensions.getByType(KoverProjectExtension::class.java).currentProject {
+            instrumentation { disabledTasks = disabledForTestTasks.get() }
+        }
+
+        // then
+        assertThat(disabledTasks.joinToString()).isEqualTo(disabled)
+    }
+
     @Test
     fun `dokka names the root after the display name and a module after itself`() {
         // given
@@ -220,6 +259,32 @@ class ConventionPluginsTest {
     }
 
     private fun project(vararg plugins: String): Project = conventionsProject(dir, plugins = plugins)
+
+    /** Runs [block] with the system property [name] set to [value], or without it when that is null. */
+    private fun <T> withSystemProperty(
+        name: String,
+        value: String?,
+        block: () -> T,
+    ): T {
+        val before = System.getProperty(name)
+        setOrClear(name, value)
+        try {
+            return block()
+        } finally {
+            setOrClear(name, before)
+        }
+    }
+
+    private fun setOrClear(
+        name: String,
+        value: String?,
+    ) {
+        if (value == null) {
+            System.clearProperty(name)
+        } else {
+            System.setProperty(name, value)
+        }
+    }
 
     private fun Project.dependencyNames(task: String) =
         tasks.getByName(task).let { t -> t.taskDependencies.getDependencies(t).map { it.name } }
