@@ -54,4 +54,22 @@ Reading Repsy needs no credentials.
 | `dev.buijs.conventions.quarkus`, `dev.buijs.conventions.quarkus-extension` | Quarkus (`settings.quarkus` only) |
 | `dev.buijs.conventions.quarkus-app` | a Quarkus service: Kotlin, Quarkus, allOpen for JAX-RS, CDI, JPA and QuarkusTest, `-parameters`, no sources jar (`settings.quarkus` only) |
 
+## Dependency updates
+
+Every day [Renovate](https://docs.renovatebot.com/) looks for new versions of the catalog, the Gradle wrapper and the GitHub Actions ([dependency-updates.yml](.github/workflows/dependency-updates.yml)). It keeps all of them, major versions too, in one pull request to `develop`, on the branch `renovate/dependencies`. Start it by hand under Actions → Dependency Updates → Run workflow.
+
+To skip a version, add a rule with the reason to `packageRules` in [renovate.json5](renovate.json5) and merge it into `develop`; the next run takes the version out of the pull request:
+
+```json5
+{
+  description: 'Why this version is skipped.',
+  matchPackageNames: ['tools.jackson.core:**'],
+  allowedVersions: '!/^3\\.3\\.2$/', // only 3.3.2; '<4' skips 4 and everything after it
+}
+```
+
+Closing the pull request skips nothing: it is opened again. Do not push to its branch either, as Renovate then stops updating it.
+
+## Scope
+
 Product-specific build logic, such as an OpenAPI generator for one product's server interfaces, does not belong here; it stays in that product's repository.
